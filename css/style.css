@@ -22,12 +22,12 @@ a{color:var(--moss-d)}
 .bar__link{color:#f0e3c4;text-decoration:none;font-weight:600;padding:.7rem .9rem;min-height:44px;display:inline-flex;align-items:center;border:1px solid rgba(240,227,196,.35);border-radius:999px;font-size:.95rem}
 
 /* hero */
-.hero{position:relative;overflow:hidden;padding:2.5rem 1.25rem 3rem;text-align:center;color:var(--bark-2);
+.hero{position:relative;overflow:hidden;padding:1.6rem 1.25rem 2.2rem;text-align:center;color:var(--bark-2);
   background:radial-gradient(ellipse at 50% 0,rgba(138,160,90,.22),transparent 65%),linear-gradient(var(--paper-2),transparent)}
-.rings{position:absolute;left:50%;top:50%;width:min(135vw,820px);transform:translate(-50%,-50%);color:#b99a6a;opacity:.5;pointer-events:none}
+.rings{position:absolute;left:50%;top:42%;width:min(90vw,420px);transform:translate(-50%,-50%);color:#b99a6a;opacity:.45;pointer-events:none}
 .hero__text{position:relative;max-width:34rem;margin:0 auto}
 .eyebrow{font:600 .8rem/1 var(--display);letter-spacing:.28em;text-transform:uppercase;color:var(--moss-d);margin:0 0 1rem}
-.hero h1{font-size:clamp(2.6rem,11vw,4.6rem);font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.hero h1{font-size:clamp(3.2rem,16vw,5.4rem);font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,.5);letter-spacing:.01em}
 .lede{font-size:1.15rem;margin:1.1rem auto 1.7rem;max-width:26rem;color:var(--ink);}
 
 /* buttons */
@@ -41,7 +41,7 @@ a{color:var(--moss-d)}
 
 /* form sheet */
 .sheet,.book{max-width:40rem;margin:0 auto;padding:0 1rem}
-.sheet{margin-top:-1.2rem;position:relative}
+.sheet{margin-top:-0.6rem;position:relative}
 .sheet>*{max-width:100%}
 .sheet{background:#fbf5e6 var(--noise);border:1px solid var(--rule);border-radius:6px;padding:1.5rem 1.25rem;width:calc(100% - 1.5rem);box-shadow:0 1px 0 #fff inset,0 10px 24px rgba(59,42,29,.14),0 0 0 6px rgba(59,42,29,.04);
   background-image:var(--noise),repeating-linear-gradient(transparent 0 31px,rgba(138,160,90,.18) 31px 32px)}
@@ -83,9 +83,10 @@ textarea{resize:vertical;min-height:9rem}
 
 @media (min-width:700px){
   body{font-size:1.15rem}
-  .hero{padding:5rem 1rem 6rem}
+  .hero{padding:2.4rem 1rem 3.2rem}
+  .rings{width:min(70vw,520px)}
   .sheet{padding:2rem 2.2rem;width:100%}
   .sheet,.book{max-width:42rem}
-  .sheet{margin-top:-2.5rem}
+  .sheet{margin-top:-1.2rem}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

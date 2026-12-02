@@ -21,13 +21,17 @@ revoke all on public.entries from anon;
 grant select, insert on public.entries to anon;
 
 -- Server-side flood guard: at most 30 new entries per minute site-wide.
-create or replace function public.entries_rate_limit() returns trigger language plpgsql as $$
+create or replace function public.entries_rate_limit() returns trigger
+language plpgsql
+set search_path = ''
+as $$
 begin
   if (select count(*) from public.entries where created_at > now() - interval '1 minute') >= 30 then
     raise exception 'slow down';
   end if;
   return new;
 end $$;
+revoke all on function public.entries_rate_limit() from public;
 drop trigger if exists entries_rate_limit on public.entries;
 create trigger entries_rate_limit before insert on public.entries for each row execute function public.entries_rate_limit();
 
