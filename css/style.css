@@ -90,3 +90,5 @@ textarea{resize:vertical;min-height:9rem}
   .sheet{margin-top:-1.2rem}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.h1-accent{color:var(--moss)}
