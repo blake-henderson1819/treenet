@@ -145,3 +145,4 @@ textarea{resize:vertical;min-height:9rem}
 .pager{margin:0;min-width:6.5rem;text-align:center;font:600 1.15rem var(--display);color:var(--bark);font-variant-numeric:tabular-nums}
 .reader__hint{margin:0;font-size:.9rem;color:var(--muted);text-align:center}
 @media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}}
+.page__inner.is-scrollable{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 2.2rem),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 2.2rem),transparent)}

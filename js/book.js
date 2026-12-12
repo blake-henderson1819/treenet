@@ -14,7 +14,7 @@
   window.TreenetBook = function (o) {
     var stage = o.stage, view = o.view, prevB = o.prev, nextB = o.next, pagerV = o.pagerVisual, pagerS = o.pagerSr;
     var entries = [], tail = "loading", f = 0, spread = mqWide.matches, animating = false, deferred = [];
-    var pages = [], leaves = [], cast = null, L = 0, cache = new Map(), drag = null;
+    var scrollers = [], pages = [], leaves = [], cast = null, L = 0, cache = new Map(), drag = null;
 
     // ---------- pages
     function entryPage(e) {
@@ -30,8 +30,16 @@
         fig.append(img); inner.append(fig);
       }
       art.append(inner, el("div", "page__folio"));
-      cache.set(key, art); return art;
+      watchScroll(inner); cache.set(key, art); return art;
     }
+    // fade the bottom edge of a page when there is more to scroll to
+    function fade(inner) { inner.classList.toggle("is-scrollable", inner.scrollHeight - inner.scrollTop - inner.clientHeight > 6); }
+    function watchScroll(inner) {
+      inner.addEventListener("scroll", function () { fade(inner); }, { passive: true });
+      inner.addEventListener("load", function () { fade(inner); }, true);
+      scrollers.push(inner);
+    }
+    function fadeAll() { scrollers.forEach(fade); }
     function tailPage() {
       var art = el("article", "page page--tail"), inner = el("div", "page__inner page__inner--tail"); inner.tabIndex = 0;
       var add = function (txt, cls) { var p = el("p", cls || "", txt); inner.append(p); return p; };
@@ -91,7 +99,7 @@
         var on = vis.indexOf(i) >= 0;
         if (on) { p.removeAttribute("inert"); p.removeAttribute("aria-hidden"); } else { p.setAttribute("inert", ""); p.setAttribute("aria-hidden", "true"); }
       });
-      ui(f);
+      ui(f); fadeAll();
       var v = spread ? 2 * f + 1 : f;
       if (tail === "more" && v >= entries.length - 3) o.onNeedMore();
     }
@@ -213,7 +221,7 @@
       var t = e.target; if (t && t.closest && t.closest("input,textarea,select,[contenteditable]")) return;
       if (e.key === "ArrowRight") { turn(1); e.preventDefault(); } else if (e.key === "ArrowLeft") { turn(-1); e.preventDefault(); }
     });
-    if ("ResizeObserver" in window) new ResizeObserver(function (en) { view.style.setProperty("--ph", en[0].contentRect.height + "px"); }).observe(view);
+    if ("ResizeObserver" in window) new ResizeObserver(function (en) { view.style.setProperty("--ph", en[0].contentRect.height + "px"); fadeAll(); }).observe(view);
     var onMode = function () {
       later(function () { var w = mqWide.matches; if (w === spread) return; f = w ? Math.floor(f / 2) : f * 2; spread = w; build(); });
     };
