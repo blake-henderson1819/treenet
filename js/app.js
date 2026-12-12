@@ -11,8 +11,7 @@
   // ----- helpers
   const fmt = (iso) => {
     const d = new Date(iso);
-    return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) + " · " +
-      d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   };
   function say(msg, kind) { status.textContent = msg || ""; status.className = "status " + (kind || ""); }
 
@@ -20,7 +19,7 @@
     const li = document.createElement("li"); li.className = "entry";
     const head = document.createElement("div"); head.className = "entry__head";
     const who = document.createElement("span"); who.className = "entry__name"; who.textContent = e.name || "Anonymous climber";
-    const when = document.createElement("time"); when.className = "entry__time"; when.dateTime = e.createdAt; when.textContent = fmt(e.createdAt);
+    const when = document.createElement("time"); when.className = "entry__time"; when.dateTime = new Date(e.createdAt).toLocaleDateString("en-CA"); when.textContent = fmt(e.createdAt);
     head.append(who, when); li.append(head);
     if (e.message) { const p = document.createElement("p"); p.className = "entry__msg"; p.textContent = e.message; li.append(p); }
     if (e.photoUrl) {
