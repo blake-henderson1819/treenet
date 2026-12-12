@@ -30,7 +30,10 @@
         fig.append(img); inner.append(fig);
       }
       art.append(inner, el("div", "page__folio"));
-      watchScroll(inner); cache.set(key, art); return art;
+      watchScroll(inner);
+      var im = inner.querySelector("img");
+      if (im) { im.loading = "eager"; im.addEventListener("load", function () { scheduleFit(); }); }
+      cache.set(key, art); return art;
     }
     // fade the bottom edge of a page when there is more to scroll to
     function fade(inner) { inner.classList.toggle("is-scrollable", inner.scrollHeight - inner.scrollTop - inner.clientHeight > 6); }
@@ -58,6 +61,60 @@
       }
       art.append(inner); return art;
     }
+    // ---------- fit: shrink the text until the whole page (photo included) is visible
+    var MIN_PX = 10, fitQueued = false;
+    function scheduleFit() { if (fitQueued) return; fitQueued = true; requestAnimationFrame(function () { fitQueued = false; fitAll(); }); }
+    function setScale(p, s) {
+      var n = p.querySelector(".page__name"), d = p.querySelector(".page__date"), m = p.querySelector(".page__msg"), h = p.querySelector(".page__head");
+      if (n) n.style.fontSize = (1.45 * s) + "rem";
+      if (d) d.style.fontSize = Math.max(0.95 * s, 0.7) + "rem";
+      if (m) { var px = Math.max(MIN_PX, 17.92 * s); m.style.fontSize = px + "px"; m.style.lineHeight = (1.45 + 0.25 * s).toFixed(3); }
+      if (h) { h.style.paddingBottom = (0.55 * Math.max(s, 0.6)) + "rem"; h.style.marginBottom = (0.9 * Math.max(s, 0.5)) + "rem"; }
+    }
+    function fitPage(p) {
+      var inner = p.querySelector(".page__inner");
+      if (!inner || p.classList.contains("page--tail")) return;
+      var img = inner.querySelector("img"), fig = inner.querySelector(".page__photo");
+      inner.classList.remove("is-nofit"); inner.style.overflowY = "hidden";
+      if (fig) { fig.style.flex = ""; fig.style.minHeight = ""; fig.style.height = ""; }
+      setScale(p, 1);
+      var H = inner.clientHeight; if (H < 20) return;
+      var over = function () { return inner.scrollHeight - inner.clientHeight > 1; };
+      if (!fig || !img) {
+        // text only: shrink until it fits, down to the minimum, then allow scrolling
+        var s0 = 1;
+        while (over() && 17.92 * (s0 - 0.05) >= MIN_PX - 0.01) { s0 -= 0.05; setScale(p, s0); }
+        if (over() && 17.92 * s0 > MIN_PX) setScale(p, MIN_PX / 17.92);
+      } else {
+        var fw = fig.clientWidth, cs = getComputedStyle(img);
+        var bw = parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth), bh = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+        var nat = img.naturalWidth ? (Math.min(fw, img.naturalWidth + bw) - bw) * img.naturalHeight / img.naturalWidth + bh : 0;
+        var fm = getComputedStyle(fig), fmar = parseFloat(fm.marginTop) + parseFloat(fm.marginBottom);
+        // space left for the photo at the current text size
+        var room = function () {
+          fig.style.flex = "0 0 auto"; fig.style.height = "0px"; fig.style.minHeight = "0px";
+          var used = parseFloat(getComputedStyle(inner).paddingBottom) || 0;
+          for (var k = 0; k < inner.children.length; k++) { var ch = inner.children[k]; if (ch !== fig) used += ch.getBoundingClientRect().height; }
+          fig.style.height = "";
+          return H - used - fmar;
+        };
+        var target = nat ? Math.min(nat, Math.max(150, H * 0.42)) : Math.max(150, H * 0.42);
+        var s = 1, ok = false;
+        for (; 17.92 * s >= MIN_PX - 0.01; s -= 0.025) { setScale(p, s); if (room() >= target - 1) { ok = true; break; } }
+        if (!ok) {
+          setScale(p, MIN_PX / 17.92);
+          // extreme: even minimum text leaves too little room; accept whatever room is left, down to a small floor
+        }
+        var r = room();
+        fig.style.flex = "1 1 auto"; fig.style.minHeight = Math.round(Math.min(nat || 1e9, Math.max(60, H * 0.2))) + "px";
+        if (nat && r > nat) { fig.style.flex = "0 0 auto"; fig.style.height = Math.round(nat) + "px"; }
+      }
+      inner.style.overflowY = "";
+      if (over()) inner.classList.add("is-nofit");
+      inner.scrollTop = 0; fade(inner);
+    }
+    function fitAll() { pages.forEach(fitPage); }
+
     var maxF = function () { var P = entries.length + 1; return spread ? Math.floor((P - 1) / 2) : P - 1; };
     var moreAhead = function () { return tail === "more" || tail === "loading" || tail === "error"; };
 
@@ -84,7 +141,7 @@
         fr.append(el("div", "shade")); bk.append(el("div", "shade"));
         lf.append(fr, bk); stack.append(lf); leaves.push(lf);
       }
-      applyState();
+      applyState(); fitAll();
     }
     function applyState() {
       leaves.forEach(function (lf, i) {
@@ -99,7 +156,7 @@
         var on = vis.indexOf(i) >= 0;
         if (on) { p.removeAttribute("inert"); p.removeAttribute("aria-hidden"); } else { p.setAttribute("inert", ""); p.setAttribute("aria-hidden", "true"); }
       });
-      ui(f); fadeAll();
+      ui(f); fadeAll(); syncScrub(f);
       var v = spread ? 2 * f + 1 : f;
       if (tail === "more" && v >= entries.length - 3) o.onNeedMore();
     }
@@ -112,6 +169,55 @@
       pagerV.textContent = (b > a ? a + "–" + b : a) + " / " + N + plus;
       pagerS.textContent = (b > a ? "Pages " + a + " to " + b : "Page " + a) + " of " + N + plus;
     }
+    // ---------- scrubber
+    var scrub = o.scrub, scrubTip = o.scrubTip, scrubWrap = o.scrubWrap, scrubbing = false, scrubPage = 0;
+    function label(pg) {
+      var N = entries.length, e = entries[pg];
+      if (!e) return "End of the logbook · after page " + N;
+      return "Page " + (pg + 1) + " / " + N + (moreAhead() ? "+" : "") + " · " + (e.name || "Anonymous climber") + " · " + o.fmt(e.createdAt);
+    }
+    function syncScrub(ff) {
+      if (!scrub) return;
+      var N = entries.length;
+      scrubWrap.hidden = N < 2;
+      scrub.max = String(N);
+      scrub.disabled = N < 1;
+      if (scrubbing) return;
+      var pg = Math.min(spread ? 2 * ff : ff, N);
+      scrub.value = String(pg);
+      scrub.setAttribute("aria-valuetext", label(pg));
+    }
+    function placeTip() {
+      if (!scrubTip) return;
+      var w = scrub.clientWidth, th = 30, v = +scrub.value, mx = +scrub.max || 1;
+      var x = th / 2 + (w - th) * (v / mx);
+      scrubTip.style.left = clamp(x, scrubTip.offsetWidth / 2, w - scrubTip.offsetWidth / 2) + "px";
+    }
+    function scrubPreview() {
+      scrubPage = +scrub.value;
+      scrubTip.textContent = label(scrubPage); scrubTip.hidden = false;
+      scrub.setAttribute("aria-valuetext", label(scrubPage));
+      placeTip();
+      if (tail === "more" && scrubPage >= entries.length - 3) o.onNeedMore();
+    }
+    function scrubCommit() {
+      if (!scrubbing) return;
+      scrubbing = false; scrubTip.hidden = true;
+      var target = Math.min(scrubPage, entries.length);
+      var tf = spread ? Math.floor(target / 2) : target;
+      goTo(tf);
+      later(function () { syncScrub(f); });
+    }
+    if (scrub) {
+      scrub.addEventListener("pointerdown", function () { scrubbing = true; scrubPage = +scrub.value; scrubPreview(); });
+      scrub.addEventListener("input", function () {
+        if (document.activeElement === scrub || scrubbing) { scrubbing = true; scrubPreview(); }
+      });
+      ["pointerup", "pointercancel", "change"].forEach(function (ev) { scrub.addEventListener(ev, function () { setTimeout(scrubCommit, 0); }); });
+      scrub.addEventListener("blur", function () { setTimeout(scrubCommit, 0); });
+      scrub.addEventListener("keydown", function (e) { if (e.key === "Enter") scrubCommit(); });
+    }
+
     function later(fn) { if (animating) deferred.push(fn); else fn(); }
     function done() { animating = false; var q = deferred; deferred = []; q.forEach(function (fn) { fn(); }); }
 
@@ -221,7 +327,7 @@
       var t = e.target; if (t && t.closest && t.closest("input,textarea,select,[contenteditable]")) return;
       if (e.key === "ArrowRight") { turn(1); e.preventDefault(); } else if (e.key === "ArrowLeft") { turn(-1); e.preventDefault(); }
     });
-    if ("ResizeObserver" in window) new ResizeObserver(function (en) { view.style.setProperty("--ph", en[0].contentRect.height + "px"); fadeAll(); }).observe(view);
+    if ("ResizeObserver" in window) new ResizeObserver(function (en) { view.style.setProperty("--ph", en[0].contentRect.height + "px"); scheduleFit(); }).observe(view);
     var onMode = function () {
       later(function () { var w = mqWide.matches; if (w === spread) return; f = w ? Math.floor(f / 2) : f * 2; spread = w; build(); });
     };
@@ -229,6 +335,7 @@
 
     // ---------- public API
     build();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
     return {
       setTail: function (s) { later(function () { tail = s; build(); }); },
       append: function (list, t) { later(function () { entries = entries.concat(list); tail = t; build(); }); },

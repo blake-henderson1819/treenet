@@ -19,6 +19,7 @@
   const book = window.TreenetBook({
     stage: $("#stage"), view: $("#book3d"), prev: $("#prev"), next: $("#next"),
     pagerVisual: $("#pager-v"), pagerSr: $("#pager-s"), fmt: fmt,
+    scrub: $("#scrub"), scrubTip: $("#scrub-tip"), scrubWrap: $("#scrub-wrap"),
     onNeedMore: () => load(), onRetry: () => { book.setTail("more"); load(); }
   });
   let total = 0;

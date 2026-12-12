@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/style.css?v=book2">
+<link rel="stylesheet" href="/css/style.css?v=book3">
 </head>
 <body>
 <header class="bar"><a class="bar__mark" href="/">treenet<span>.club</span></a></header>
@@ -61,6 +61,11 @@
       <p class="pager" id="pager" aria-live="polite" aria-atomic="true"><span id="pager-v" aria-hidden="true"></span><span id="pager-s" class="sr-only"></span></p>
       <button id="next" class="turn" type="button" aria-label="Next page"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
+    <div class="scrub" id="scrub-wrap" hidden>
+      <output class="scrub__tip" id="scrub-tip" hidden aria-hidden="true"></output>
+      <input class="scrub__range" id="scrub" type="range" min="0" max="1" step="1" value="0" aria-label="Jump to a page">
+      <div class="scrub__ends" aria-hidden="true"><span>Newest</span><span>Oldest</span></div>
+    </div>
     <p class="reader__hint">Swipe or tap a page edge to turn it. Arrow keys work too.</p>
   </div>
 </section>
@@ -75,8 +80,8 @@
 <script src="/js/config.js"></script>
 <script src="/js/data.js"></script>
 <script src="/js/image.js"></script>
-<script src="/js/book.js?v=book2"></script>
-<script src="/js/app.js?v=book2"></script>
+<script src="/js/book.js?v=book3"></script>
+<script src="/js/app.js?v=book3"></script>
 <script>window.goatcounter={path:function(p){return location.host+p}}</script>
 <script data-goatcounter="https://blakemakes.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
