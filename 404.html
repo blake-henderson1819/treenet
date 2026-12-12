@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/style.css?v=book1">
 </head>
 <body>
 <header class="bar"><a class="bar__mark" href="/">treenet<span>.club</span></a></header>
@@ -52,13 +52,17 @@
 
 <section class="book" id="book" aria-labelledby="book-h">
   <h2 id="book-h">Entries:</h2>
-  <ol id="feed" class="feed"></ol>
-  <div id="empty" class="empty" hidden>
-    <p class="empty__title">The first page is blank.</p>
-    <p>Be the first to sign.</p>
+  <div class="reader">
+    <div class="stage" id="stage" role="region" aria-roledescription="book" aria-label="Logbook entries, newest first">
+      <div class="book3d" id="book3d"></div>
+    </div>
+    <div class="turns">
+      <button id="prev" class="turn" type="button" aria-label="Previous page"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <p class="pager" id="pager" aria-live="polite" aria-atomic="true"><span id="pager-v" aria-hidden="true"></span><span id="pager-s" class="sr-only"></span></p>
+      <button id="next" class="turn" type="button" aria-label="Next page"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <p class="reader__hint">Swipe or tap a page edge to turn it. Arrow keys work too.</p>
   </div>
-  <p id="feed-error" class="notice" hidden>Couldn't load the pages. <button id="retry-feed" class="link" type="button">Try again</button></p>
-  <button id="more" class="btn btn--ghost" type="button" hidden>Turn the page</button>
 </section>
 </main>
 
@@ -71,7 +75,8 @@
 <script src="/js/config.js"></script>
 <script src="/js/data.js"></script>
 <script src="/js/image.js"></script>
-<script src="/js/app.js?v=date-only"></script>
+<script src="/js/book.js?v=book1"></script>
+<script src="/js/app.js?v=book1"></script>
 <script>window.goatcounter={path:function(p){return location.host+p}}</script>
 <script data-goatcounter="https://blakemakes.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
